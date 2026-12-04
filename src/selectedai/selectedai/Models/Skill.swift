@@ -12,6 +12,8 @@ struct Skill: Identifiable, Codable, Equatable {
     var iconName: String   // SF Symbol name
     var kind: Kind
     var sortOrder: Int
+    /// Whether the result can be written back to the source app (replace / insert).
+    var writesBack: Bool = false
 
     enum Kind: Codable, Equatable {
         /// Built-in, cannot be edited or deleted.
@@ -43,6 +45,33 @@ struct Skill: Identifiable, Codable, Equatable {
     }
 }
 
+// MARK: - Codable (backward compatible)
+
+extension Skill {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, iconName, kind, sortOrder, writesBack
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        iconName = try c.decode(String.self, forKey: .iconName)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        sortOrder = try c.decode(Int.self, forKey: .sortOrder)
+        if let v = try c.decodeIfPresent(Bool.self, forKey: .writesBack) {
+            writesBack = v
+        } else if case .builtIn(.translate) = kind {
+            writesBack = true   // legacy data: translate always supported replace/insert
+        } else {
+            writesBack = false
+        }
+    }
+
+    /// Suffix appended to prompts of write-back skills so the output can replace the original directly.
+    static let writeBackSuffix = "\n\n只输出结果文本本身，不要添加任何解释、前后缀或引号。"
+}
+
 // MARK: - Default Skills
 
 extension Skill {
@@ -52,7 +81,8 @@ extension Skill {
             name: "翻译",
             iconName: "globe",
             kind: .builtIn(.translate),
-            sortOrder: 0
+            sortOrder: 0,
+            writesBack: true
         ),
         Skill(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,

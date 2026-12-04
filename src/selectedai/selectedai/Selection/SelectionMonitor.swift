@@ -50,7 +50,9 @@ final class SelectionMonitor {
     private func handleMouseUp(at location: NSPoint, clickCount: Int) {
         guard AXIsProcessTrusted() else { return }
         let dragged = hypot(location.x - mouseDownLocation.x, location.y - mouseDownLocation.y) > 5
-        guard dragged || clickCount >= 2 else { return }
+        // Only drag-selection triggers the Cmd+C fallback; double-click would fire a
+        // spurious copy in apps (e.g. Calendar) where it doesn't select text.
+        guard dragged else { return }
         guard let app = NSWorkspace.shared.frontmostApplication,
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
         let pid = app.processIdentifier

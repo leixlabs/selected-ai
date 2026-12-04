@@ -94,6 +94,7 @@ final class ResultPanelModel: ObservableObject {
             let systemPrompt: String
             if let p = skill.prompt {
                 systemPrompt = p.replacingOccurrences(of: "{selection}", with: event.text)
+                    + (skill.writesBack ? Skill.writeBackSuffix : "")
             } else if case .builtIn(.translate) = skill.kind {
                 systemPrompt = "请将以下内容翻译成\(translateTarget == "自动" ? Self.detectTargetLanguage(event.text) : translateTarget)，只输出译文：\n\n\(event.text)"
             } else {

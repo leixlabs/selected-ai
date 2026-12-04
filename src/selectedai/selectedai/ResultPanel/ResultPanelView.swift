@@ -91,16 +91,16 @@ struct ResultPanelView: View {
                 .help("复制结果")
                 .disabled(model.markdownText.isEmpty)
 
-                if case .builtIn(.translate) = model.skill?.kind {
+                if model.skill?.writesBack == true {
                     Button("替换") { insertResult(replace: true) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .help("用译文替换原选中文本")
+                        .help("用结果替换原选中文本")
                         .disabled(model.markdownText.isEmpty || model.isStreaming)
                     Button("插入") { insertResult(replace: false) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .help("在原选中文本之后插入译文")
+                        .help("在原选中文本之后插入结果")
                         .disabled(model.markdownText.isEmpty || model.isStreaming)
                 }
 

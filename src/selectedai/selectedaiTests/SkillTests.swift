@@ -8,6 +8,29 @@ import XCTest
 
 final class SkillTests: XCTestCase {
 
+    // MARK: - writesBack
+
+    func testLegacyJSONWithoutWritesBack() throws {
+        let translate = Skill.defaultSkills[0]
+        let summary = Skill.defaultSkills[3]
+        for (skill, expected) in [(translate, true), (summary, false)] {
+            let data = try JSONEncoder().encode(skill)
+            var obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+            obj.removeValue(forKey: "writesBack")
+            let legacy = try JSONSerialization.data(withJSONObject: obj)
+            let decoded = try JSONDecoder().decode(Skill.self, from: legacy)
+            XCTAssertEqual(decoded.writesBack, expected)
+        }
+    }
+
+    func testWritesBackRoundTrip() throws {
+        let skill = Skill(id: UUID(), name: "Polish", iconName: "heart",
+                          kind: .custom(prompt: "{selection}"), sortOrder: 9, writesBack: true)
+        let decoded = try JSONDecoder().decode(Skill.self, from: JSONEncoder().encode(skill))
+        XCTAssertEqual(decoded, skill)
+        XCTAssertTrue(decoded.writesBack)
+    }
+
     // MARK: - Default skills
 
     func testDefaultSkillsCount() {

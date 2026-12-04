@@ -114,6 +114,7 @@ struct SkillEditView: View {
     @State private var name: String
     @State private var iconName: String
     @State private var prompt: String
+    @State private var writesBack: Bool
 
     private let promptPlaceholder = "在此输入 Prompt，使用 {selection} 代表选中文本"
 
@@ -132,6 +133,7 @@ struct SkillEditView: View {
         _name = State(initialValue: skill?.name ?? "")
         _iconName = State(initialValue: skill?.iconName ?? "star")
         _prompt = State(initialValue: skill?.prompt ?? "")
+        _writesBack = State(initialValue: skill?.writesBack ?? false)
     }
 
     private var isValid: Bool {
@@ -216,6 +218,16 @@ struct SkillEditView: View {
                 }
             }
 
+            // Write back
+            if initialSkill?.isBuiltIn != true {
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("允许将结果替换/插入到原文", isOn: $writesBack)
+                    Text("适用于润色、改写、纠错等结果可直接代替原文的技能；开启后会要求模型只输出结果文本。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             // Buttons
             HStack {
                 Spacer()
@@ -229,7 +241,10 @@ struct SkillEditView: View {
                         kind: initialSkill?.isBuiltIn == true
                             ? initialSkill!.kind
                             : .custom(prompt: prompt),
-                        sortOrder: initialSkill?.sortOrder ?? 999
+                        sortOrder: initialSkill?.sortOrder ?? 999,
+                        writesBack: initialSkill?.isBuiltIn == true
+                            ? initialSkill!.writesBack
+                            : writesBack
                     )
                     onSave(skill)
                 }
